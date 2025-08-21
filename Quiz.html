@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Quiz App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    .quiz-container {
+      background: #fff;
+      width: 500px;
+      margin: 80px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px gray;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    .options {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+    .options label {
+      display: block;
+      margin: 8px 0;
+    }
+    .btn {
+      padding: 10px 20px;
+      background: #007bff;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .btn:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+    .result {
+      font-size: 18px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h2 id="question">Question text</h2>
+    <div class="options" id="options"></div>
+    <button class="btn" id="nextBtn">Next</button>
+    <p class="result" id="result"></p>
+    <button class="btn" id="restartBtn" style="display:none;">Restart Quiz</button>
+  </div>
+
+  <script>
+    // Quiz Questions
+    const quizData = [
+      {
+        question: "What does HTML stand for?",
+        options: ["Hyper Text Markup Language", "High Text Machine Language", "Hyperlinks Text Mark Language", "None of these"],
+        answer: "Hyper Text Markup Language"
+      },
+      {
+        question: "Which language is used for styling web pages?",
+        options: ["HTML", "JQuery", "CSS", "XML"],
+        answer: "CSS"
+      },
+      {
+        question: "Which is not a JavaScript framework?",
+        options: ["Python Script", "React", "Angular", "Vue"],
+        answer: "Python Script"
+      },
+      {
+        question: "Which symbol is used for comments in JavaScript?",
+        options: ["//", "/* */", "#", "<!-- -->"],
+        answer: "//"
+      },
+      {
+        question: "Which HTML tag is used to link JavaScript file?",
+        options: ["<script>", "<js>", "<javascript>", "<link>"],
+        answer: "<script>"
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+    const restartBtn = document.getElementById("restartBtn");
+
+    // Load Question
+    function loadQuestion() {
+      let currentQuestion = quizData[currentIndex];
+      questionEl.innerText = currentQuestion.question;
+      optionsEl.innerHTML = "";
+
+      currentQuestion.options.forEach(option => {
+        let label = document.createElement("label");
+        label.innerHTML = `
+          <input type="radio" name="option" value="${option}"> ${option}
+        `;
+        optionsEl.appendChild(label);
+      });
+    }
+
+    // Get Selected Answer
+    function getSelected() {
+      let radios = document.getElementsByName("option");
+      for (let radio of radios) {
+        if (radio.checked) {
+          return radio.value;
+        }
+      }
+      return null;
+    }
+
+    // Next Button Click
+    nextBtn.addEventListener("click", () => {
+      let selected = getSelected();
+      if (!selected) {
+        alert("Please select an option before proceeding!");
+        return;
+      }
+
+      if (selected === quizData[currentIndex].answer) {
+        score++;
+      }
+
+      currentIndex++;
+      if (currentIndex < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    // Show Final Result
+    function showResult() {
+      questionEl.style.display = "none";
+      optionsEl.style.display = "none";
+      nextBtn.style.display = "none";
+      resultEl.innerText = You scored ${score} out of ${quizData.length};
+      restartBtn.style.display = "inline-block";
+    }
+
+    // Restart Quiz
+    restartBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      score = 0;
+      questionEl.style.display = "block";
+      optionsEl.style.display = "block";
+      nextBtn.style.display = "inline-block";
+      resultEl.innerText = "";
+      restartBtn.style.display = "none";
+      loadQuestion();
+    });
+
+    // Start Quiz
+    loadQuestion();
+  </script>
+</body>
+</html>
